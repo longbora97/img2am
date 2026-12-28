@@ -1,0 +1,25 @@
+{
+  "name": "img2am.online",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "bmp-js": "^0.1.0",
+    "heic-decode": "^2.1.0",
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.96.0",
+    "next": "^16.5.3",
+    "png-to-ico": "^3.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6"
+  }
+}
