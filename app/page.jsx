@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Moon,Sun,CircleHelp,Upload,ChevronDown,Sparkles,Minimize2,ArrowRightLeft,ShieldCheck,Layers,UserRoundCheck,X,Download,FileArchive,LoaderCircle,Image as Picture,Plus } from 'lucide-react'
 import {formats,maxSize} from './formats'
 import {Check} from 'lucide-react'
+import VisitorStats from './VisitorStats'
 
 const size=n=>n>=1048576?(n/1048576).toFixed(2)+' MB':n>=1024?(n/1024).toFixed(1)+' KB':n+' B'
 function FormatPicker({value,onChange,disabled}){
@@ -206,12 +207,13 @@ export default function Page(){
           {done&&busy&&<span>Creating ZIP…</span>}
         </div>
       </section>
-      <footer><div><ShieldCheck/>Private & secure</div><div><Layers/>Batch conversion</div><div><UserRoundCheck/>No sign-up required</div></footer>
+      <footer><div><ShieldCheck/>Private & secure</div><div><Layers/>Batch conversion</div><div><UserRoundCheck/>No sign-up required</div><VisitorStats/></footer>
     </main>
     <dialog ref={help}><button aria-label="Close" onClick={()=>help.current.close()}><X/></button><h2>How it works</h2>
       <p>1. Drop up to 50 images, each up to 25 MB and 40 megapixels. Inputs include JPG, PNG, WebP, GIF, AVIF, TIFF, SVG, HEIC, uncompressed BMP and common ICO files.</p>
       <p>2. Select an output format. Compression trades quality for smaller files. Enhance adds contrast, sharpness and color. Animated or multipage files use the first frame or page. JPG and BMP use white for transparency.</p>
       <p>3. Click Convert Images, then download individual results or a ZIP. Images are sent to the server for processing in memory and are not saved by the app.</p>
+      <p>When statistics are enabled, a one-year cookie identifies this browser. We store a hashed identifier and last activity time to estimate visitors. Online means active in the past two minutes.</p>
     </dialog>
   </div>
 }

@@ -60,6 +60,12 @@ b{padding:0 5px;color:var(--dash)}
 .actions button{flex:1;min-height:55px;font-size:17px}
 footer{justify-content:center;gap:38px;font-size:14px;font-weight:600;margin:28px auto 0}
 footer svg{color:var(--accent)}
+footer{flex-wrap:wrap;row-gap:20px}
+footer .visitors{flex:0 0 100%;border-top:1px solid var(--border);padding-top:19px;display:flex;flex-direction:row;justify-content:center;gap:clamp(10px,3vw,34px)}
+.visitors div{gap:6px;justify-content:center}
+.visitors b{color:var(--text);padding:0;font-variant-numeric:tabular-nums}
+.visitors i{width:8px;height:8px;border-radius:50%;background:#16bd84;box-shadow:0 0 0 4px #16bd841a}
+@media(max-width:600px){.visitors i{margin:5.5px 0}.visitors div{align-self:flex-start}}
 dialog{color:var(--text);text-align:left;max-width:min(480px,92%);margin:auto}
 dialog button{float:right}
 dialog::backdrop{background:#0e092b77}

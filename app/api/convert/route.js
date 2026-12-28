@@ -1,4 +1,6 @@
 import sharp from 'sharp'
+import { after } from 'next/server'
+import { configured, recordConversion } from '../../stats'
 import bmp from 'bmp-js'
 import toIcon from 'png-to-ico'
 import { formats, maxSize } from '../../formats'
@@ -84,6 +86,7 @@ export async function POST(request) {
     }
     if(params.get('enhance')==='true') img.normalise().sharpen({sigma:1}).modulate({saturation:1.1})
     const output=await encode(img,fmt,q)
+    if(configured()) after(recordConversion)
     return new Response(output,{headers:{'Content-Type':'application/octet-stream','Cache-Control':'no-store'}})
   } catch {
     return new Response('Unsupported or damaged image, or over 40 megapixels.',{status:422})
