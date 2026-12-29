@@ -81,14 +81,28 @@ export async function POST(request) {
     }
     const img=await decode(Buffer.concat(chunks))
     if(params.get('preview')==='1'){
-      const thumbnail=await img.resize(144,144,{fit:'inside',withoutEnlargement:true}).png().toBuffer()
-      return new Response(thumbnail,{headers:{'Content-Type':'image/png','Cache-Control':'no-store'}})
+      const thumbnail=await img.resize(1600,1600,{fit:'inside',withoutEnlargement:true}).png().toBuffer()
+      return imageResponse(thumbnail,'image/png')
     }
     if(params.get('enhance')==='true') img.normalise().sharpen({sigma:1}).modulate({saturation:1.1})
     const output=await encode(img,fmt,q)
     if(configured()) after(recordConversion)
-    return new Response(output,{headers:{'Content-Type':'application/octet-stream','Cache-Control':'no-store'}})
+    return imageResponse(output,'application/octet-stream')
   } catch {
     return new Response('Unsupported or damaged image, or over 40 megapixels.',{status:422})
   }
+}
+
+function imageResponse(output,type){
+  // Stream large results, including files expanded by changing format.
+  let offset=0
+  const stream=new ReadableStream({
+    pull(controller){
+      const chunk=output.subarray(offset,offset+64*1024)
+      controller.enqueue(chunk)
+      offset+=chunk.length
+      if(offset>=output.length)controller.close()
+    }
+  })
+  return new Response(stream,{headers:{'Content-Type':type,'Cache-Control':'no-store','X-Image-Size':String(output.length)}})
 }

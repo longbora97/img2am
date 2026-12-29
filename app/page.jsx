@@ -2,7 +2,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { Moon,Sun,CircleHelp,Upload,ChevronDown,Sparkles,Minimize2,ArrowRightLeft,ShieldCheck,Layers,UserRoundCheck,X,Download,FileArchive,LoaderCircle,Image as Picture,Plus } from 'lucide-react'
 import {formats,maxSize} from './formats'
-import {Check} from 'lucide-react'
+import {processImage} from './processImage'
+import {Check,ZoomIn} from 'lucide-react'
 import VisitorStats from './VisitorStats'
 
 const size=n=>n>=1048576?(n/1048576).toFixed(2)+' MB':n>=1024?(n/1024).toFixed(1)+' KB':n+' B'
@@ -48,6 +49,8 @@ function FormatPicker({value,onChange,disabled}){
 }
 
 function Thumbnail({item}){
+  const dialog=useRef()
+  const [open,setOpen]=useState(false)
   const [fallback,setFallback]=useState(false)
   const [src,setSrc]=useState(item.url)
   const [failed,setFailed]=useState(false)
@@ -57,9 +60,7 @@ function Thumbnail({item}){
     let preview
     async function load(){
       try{
-        const res=await fetch('/api/convert?format=PNG&preview=1',{method:'POST',body:item.file,signal:controller.signal})
-        if(!res.ok)throw Error()
-        const blob=await res.blob()
+        const blob=await processImage(item.file,'format=PNG&preview=1',controller.signal)
         if(controller.signal.aborted)return
         preview=URL.createObjectURL(blob)
         setSrc(preview)
@@ -68,14 +69,28 @@ function Thumbnail({item}){
     load()
     return ()=>{controller.abort();if(preview)URL.revokeObjectURL(preview)}
   },[fallback,item.file])
-  return <div className="thumb">
+  return <>
+    <button type="button" className="thumb" aria-label={'Preview '+item.file.name} disabled={!src||failed}
+      onClick={()=>{setOpen(true);dialog.current.showModal()}}>
     {failed?<Picture aria-label="Preview unavailable"/>:src?
       <img alt={item.file.name} loading="lazy" src={src} onError={()=>{
         if(fallback)setFailed(true)
         else {setSrc(null);setFallback(true)}
       }}/>:
       <LoaderCircle className="spin"/>}
-  </div>
+    {src&&!failed&&<span><ZoomIn/></span>}
+    </button>
+    <dialog ref={dialog} className="preview" aria-label="Image preview" onClose={()=>setOpen(false)}
+      onClick={e=>{if(e.target===e.currentTarget)dialog.current.close()}}>
+      {open&&<>
+        <div className="previewBar">
+          <div className="name">{item.file.name}<small>{size(item.file.size)}</small></div>
+          <button autoFocus aria-label="Close preview" onClick={()=>dialog.current.close()}><X/></button>
+        </div>
+        <img src={src} alt={item.file.name}/>
+      </>}
+    </dialog>
+  </>
 }
 
 function Savings({item}){
@@ -140,11 +155,9 @@ export default function Page(){
       const update=values=>setFiles(old=>old.map(x=>x.name===f.name?{...x,...values}:x))
       update({loading:true,error:'',blob:null})
       try {
-        const response=await fetch('/api/convert?'+settings,{method:'POST',body:f.file})
-        if(!response.ok)throw Error()
-        const blob=await response.blob()
+        const blob=await processImage(f.file,settings)
         update({blob,settings,output:f.name+'.'+format.toLowerCase(),loading:false})
-      } catch {update({loading:false,error:'Failed • Check format and size'})}
+      } catch (error){update({loading:false,error:error.message||'Conversion failed. Please retry.'})}
     }
     setBusy(false)
   }
@@ -212,7 +225,7 @@ export default function Page(){
     <dialog ref={help}><button aria-label="Close" onClick={()=>help.current.close()}><X/></button><h2>How it works</h2>
       <p>1. Drop up to 50 images, each up to 25 MB and 40 megapixels. Inputs include JPG, PNG, WebP, GIF, AVIF, TIFF, SVG, HEIC, uncompressed BMP and common ICO files.</p>
       <p>2. Select an output format. Compression trades quality for smaller files. Enhance adds contrast, sharpness and color. Animated or multipage files use the first frame or page. JPG and BMP use white for transparency.</p>
-      <p>3. Click Convert Images, then download individual results or a ZIP. Images are sent to the server for processing in memory and are not saved by the app.</p>
+      <p>3. Click Convert Images, then download individual results or a ZIP. Click a thumbnail to preview the image. Files over 4 MB are processed in your browser. Smaller files are processed in server memory. The app does not save your images.</p>
       <p>When statistics are enabled, a one-year cookie identifies this browser. We store a hashed identifier and last activity time to estimate visitors. Online means active in the past two minutes.</p>
     </dialog>
   </div>

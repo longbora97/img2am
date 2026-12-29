@@ -121,3 +121,12 @@ footer div{flex-direction:column;gap:5px;flex:1}
 .queue button{padding:5px;font-size:12px}
 }
 @media(max-width:390px){button[role=switch] svg,.help svg{display:none}.control{padding:0 7px}.thumb{width:56px;height:56px}}
+
+button.thumb{padding:0;cursor:zoom-in;flex:none}
+.thumb span{position:absolute;bottom:2px;right:2px;display:grid;place-items:center;background:#18162abb;color:white;border-radius:6px;padding:3px}
+.thumb span svg{width:14px;height:14px}
+dialog.preview{width:min(92vw,960px);max-width:none;padding:14px;border-radius:18px}
+.previewBar{display:flex;align-items:center;gap:12px;padding:0 2px 12px}
+.previewBar button{color:var(--text);border:1px solid var(--border);border-radius:50%}
+.preview>img{display:block;width:100%;height:min(72dvh,780px);object-fit:contain;border-radius:10px;background:var(--soft)}
+.preview::backdrop{background:#09071dc9}
